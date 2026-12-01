@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Biblioteca de Criativos Tondimas</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: quadro de produção — mapa das 48 tomadas no topo, formatos em cards com claquete de 3 takes */
+:root{
+  --bg:#FBF7F4; --surface:#FFFFFF; --sunk:#F3ECE7; --ink:#1F1916; --muted:#6D625C; --line:#E7DDD6;
+  --accent:#EE4D2D; --accent-ink:#FFFFFF; --accent-soft:#FDE6DF;
+  --done:#14865A; --done-soft:#DDF2E8; --doing:#B86E00; --doing-soft:#FBEBD0;
+  --slate:#211B18; --slate-ink:#FBF7F4;
+  --f-display:"Bricolage Grotesque", "Archivo", system-ui, sans-serif;
+  --f-body:"Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --r:14px; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#141110; --surface:#1D1917; --sunk:#262120; --ink:#F4EDE8; --muted:#A99C94; --line:#352E2B;
+    --accent:#FF6A47; --accent-ink:#1A0D09; --accent-soft:#3A1E17;
+    --done:#3CC98A; --done-soft:#143326; --doing:#F0A93B; --doing-soft:#3A2A12;
+    --slate:#F4EDE8; --slate-ink:#141110; color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.1}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.eyebrow{font:700 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* Topo */
+.top{padding-block:28px 8px;display:grid;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand .tag{background:var(--accent);color:var(--accent-ink);font:700 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:6px 8px;border-radius:6px}
+.top h1{font-size:clamp(30px,5vw,52px);font-weight:800;letter-spacing:-.02em}
+.top h1 em{font-style:normal;color:var(--accent)}
+.lede{max-width:62ch;color:var(--muted);margin:8px 0 0}
+
+/* Painel de progresso */
+.board{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:16px;grid-template-columns:minmax(0,260px) minmax(0,1fr)}
+.score{display:grid;gap:10px;align-content:start}
+.score .big{font:800 clamp(40px,6vw,60px)/1 var(--f-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.score .big small{font-size:.42em;color:var(--muted);font-weight:600;letter-spacing:0}
+.bar{height:10px;border-radius:99px;background:var(--sunk);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:inherit;transition:width .4s ease}
+.bar.full i{background:var(--done)}
+.score .facts{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.score .facts b{color:var(--ink);font-variant-numeric:tabular-nums}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;min-width:0}
+.tile{all:unset;cursor:pointer;display:grid;gap:6px;padding:9px 10px;border-radius:10px;background:var(--sunk);border:1px solid transparent;min-width:0}
+.tile:hover{border-color:var(--line)}
+.tile:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tile span{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:flex;gap:4px}
+.dots i{width:100%;height:6px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--accent)}
+.tile.is-done{background:var(--done-soft)}
+.tile.is-done .dots i.on{background:var(--done)}
+.legend{grid-column:1/-1;display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
+.legend .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* Contexto Tondimas */
+.context{margin-top:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.context>summary{cursor:pointer;list-style:none;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:600}
+.context>summary::-webkit-details-marker{display:none}
+.context>summary .hint{font-size:13px;color:var(--muted);font-weight:400}
+.context>summary::after{content:"+";font:700 20px/1 var(--f-mono);color:var(--accent)}
+.context[open]>summary::after{content:"–"}
+.ctx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;padding:0 18px 18px}
+.ctx-grid section{background:var(--sunk);border-radius:10px;padding:14px;min-width:0}
+.ctx-grid h3{font-size:15px;margin-bottom:8px}
+.ctx-grid ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+.ctx-grid p{margin:0;font-size:14px}
+
+/* Filtros */
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:12px;margin-top:8px;border-bottom:1px solid var(--line)}
+.filters .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 13px;font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .n{font-family:var(--f-mono);font-size:11px;opacity:.7;margin-left:4px}
+
+/* Seções e cards */
+main{padding-block:8px 64px}
+.cat{padding-top:30px;display:grid;gap:14px}
+.cat-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.cat-head h2{font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.01em}
+.cat-head p{margin:4px 0 0;color:var(--muted);max-width:60ch;font-size:14px}
+.cat-head .count{font:600 13px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:14px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:14px;grid-template-columns:128px minmax(0,1fr);align-content:start;scroll-margin-top:84px}
+.card.is-done{border-color:color-mix(in srgb,var(--done) 45%,var(--line))}
+.card.flash{animation:flash 1.2s ease}
+@keyframes flash{0%,100%{box-shadow:0 0 0 0 transparent}30%{box-shadow:0 0 0 4px var(--accent)}}
+.player{position:relative;width:128px;aspect-ratio:9/16;max-width:100%;border-radius:10px;overflow:hidden;background:#000}
+.player video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.player .dur{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.66);color:#fff;font:600 11px/1 var(--f-mono);padding:4px 6px;border-radius:5px;pointer-events:none}
+.player .play{position:absolute;inset:0;display:grid;place-items:center;border:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.45));cursor:pointer;padding:0}
+.player .play svg{width:42px;height:42px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+.player.playing .play,.player.playing .dur{display:none}
+.info{display:grid;gap:8px;align-content:start;min-width:0}
+.info .row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.info h3{font-size:21px;font-weight:800;letter-spacing:-.01em}
+.info .sum{margin:0;font-size:14px;color:var(--muted)}
+.info .goal{margin:0;font-size:13.5px}
+.info .goal b{font-weight:600}
+.pill{font:700 10.5px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:99px;white-space:nowrap;background:var(--sunk);color:var(--muted)}
+.pill.doing{background:var(--doing-soft);color:var(--doing)}
+.pill.done{background:var(--done-soft);color:var(--done)}
+.mini{display:flex;gap:8px;align-items:center;font:600 12px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.mini .bar{flex:1;height:6px}
+.guide-btn{justify-self:start;border:0;background:none;padding:2px 0;color:var(--accent);font-weight:600;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* Claquete de takes */
+.takes{grid-column:1/-1;display:grid;gap:6px}
+.take{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:10px;border-radius:10px;background:var(--sunk);cursor:pointer;border:1px solid transparent}
+.take:hover{border-color:var(--line)}
+.take input{position:absolute;opacity:0;width:1px;height:1px}
+.take .box{width:24px;height:24px;border-radius:7px;border:2px solid var(--muted);display:grid;place-items:center;margin-top:1px;flex:none;transition:background .15s,border-color .15s}
+.take .box svg{width:14px;height:14px;opacity:0;stroke:var(--accent-ink)}
+.take input:checked+.box{background:var(--done);border-color:var(--done)}
+.take input:checked+.box svg{opacity:1;stroke:#fff}
+.take input:focus-visible+.box{outline:3px solid var(--accent);outline-offset:2px}
+.take .txt{min-width:0;display:grid;gap:2px}
+.take .lbl{font:700 11px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.take .lbl .when{color:var(--done);letter-spacing:0;text-transform:none;font-weight:500}
+.take .idea{font-size:14px}
+.take.on{background:var(--done-soft)}
+.take.on .idea{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent)}
+
+.empty{padding:40px 0;color:var(--muted);text-align:center}
+
+/* Guia (dialog) */
+dialog{border:0;padding:0;border-radius:18px;background:var(--surface);color:var(--ink);width:min(1040px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:hidden}
+dialog::backdrop{background:rgba(15,10,8,.62)}
+.dlg{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);max-height:calc(100dvh - 32px)}
+.dlg-media{background:#0d0b0a;display:grid;place-items:center;padding:16px}
+.dlg-media video{width:100%;max-height:calc(100dvh - 64px);aspect-ratio:9/16;border-radius:12px;background:#000;object-fit:contain}
+.dlg-body{overflow:auto;padding:22px 24px 28px;display:grid;gap:18px;align-content:start}
+.dlg-head{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.dlg-head h2{font-size:32px;font-weight:800;letter-spacing:-.02em}
+.close{border:1px solid var(--line);background:var(--surface);border-radius:10px;width:40px;height:40px;cursor:pointer;flex:none;font-size:20px;line-height:1}
+.g-sec{display:grid;gap:8px}
+.g-sec h3{font-size:13px;font-family:var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.g-sec p{margin:0;max-width:68ch}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;counter-increment:s}
+.steps li::before{content:counter(s);font:700 12px/22px var(--f-mono);width:22px;height:22px;text-align:center;border-radius:6px;background:var(--slate);color:var(--slate-ink)}
+.steps li b{font-weight:600}
+.ticks{margin:0;padding-left:18px;display:grid;gap:5px}
+.callout{background:var(--accent-soft);border-radius:12px;padding:14px 16px;display:grid;gap:8px}
+.callout.shopee{background:var(--sunk)}
+.callout h3{color:var(--ink)}
+
+.foot{border-top:1px solid var(--line);padding-block:20px 32px;color:var(--muted);font-size:13px;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;align-items:center}
+.reset{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:13px}
+.reset.warn{border-color:var(--accent);color:var(--accent);font-weight:600}
+
+@media (max-width:760px){
+  .filters{position:static}
+  .filters .wrap{display:grid;gap:8px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-4px;padding-inline:4px}
+  .chips::-webkit-scrollbar{display:none}
+  .board{grid-template-columns:minmax(0,1fr)}
+  .map{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+  dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+  .dlg{grid-template-columns:minmax(0,1fr);max-height:100dvh;height:100dvh;overflow:auto}
+  .dlg-media{padding:12px 12px 0;padding-top:max(12px,env(safe-area-inset-top,0px))}
+  .dlg-media video{max-height:56dvh;width:auto;max-width:100%}
+  .dlg-body{overflow:visible;padding:18px 16px 32px}
+  .dlg-head h2{font-size:26px}
+  .close{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:2;background:var(--surface)}
+}
+@media (max-width:420px){
+  .card{grid-template-columns:104px minmax(0,1fr)}
+  .player{width:104px}
+  .info h3{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <div>
+    <div class="brand"><span class="tag">Enriquecendo com Shopee</span><span class="eyebrow">Tondimas &amp; Natália · produção de anúncios</span></div>
+    <h1 style="margin-top:14px">Biblioteca de <em>criativos</em></h1>
+    <p class="lede">16 formatos de anúncio com um exemplo para assistir, o jeito de adaptar para o Tondimas e 3 criativos para gravar em cada um. Marque cada gravação concluída e acompanhe o que falta.</p>
+  </div>
+
+  <section class="board" aria-label="Progresso da produção">
+    <div class="score">
+      <span class="eyebrow">Produção geral</span>
+      <div class="big" id="sc-big">0<small> / 48 criativos</small></div>
+      <div class="bar" id="sc-bar"><i></i></div>
+      <div class="facts">
+        <span><b id="sc-pct">0%</b> gravado</span>
+        <span><b id="sc-done">0</b> de 16 formatos concluídos</span>
+        <span><b id="sc-left">48</b> por gravar</span>
+      </div>
+    </div>
+    <div class="map" id="map" aria-label="Mapa dos formatos"></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--line)"></span>Pendente</span>
+      <span><span class="sw" style="background:var(--accent)"></span>Gravado</span>
+      <span><span class="sw" style="background:var(--done)"></span>Formato concluído (3/3)</span>
+      <span>Clique num formato para ir até o card.</span>
+    </div>
+  </section>
+
+  <details class="context" id="ctx">
+    <summary><span>Para quem a gente grava <span class="hint">· público, dores, oferta e regras</span></span></summary>
+    <div class="ctx-grid">
+      <section>
+        <h3>O público</h3>
+        <ul>
+          <li>Gente comum que quer renda extra pelo celular, sem estoque e sem investir em produto.</li>
+          <li>Iniciantes no digital, muitas vezes CLT cansado do salário que não fecha o mês, mães em casa e quem já tentou outra coisa e não vendeu.</li>
+          <li>Já compra na Shopee e assiste a vídeos de achadinhos, mas não sabe que pode ganhar com isso.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>Dores e objeções</h3>
+        <ul>
+          <li>"Tenho vergonha de aparecer."</li>
+          <li>"Não sei editar vídeo."</li>
+          <li>"Já comprei curso e não deu certo."</li>
+          <li>"Não tenho tempo." · "Sou iniciante." · "É caro."</li>
+        </ul>
+      </section>
+      <section>
+        <h3>Desejos</h3>
+        <ul>
+          <li>A primeira comissão caindo na conta.</li>
+          <li>Uma renda extra fixa todo mês, trabalhando de casa.</li>
+          <li>Um passo a passo pronto para copiar, com alguém mostrando que funciona.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>A oferta</h3>
+        <p><b>Enriquecendo com Shopee</b>: o método do casal Tondimas e Natália para virar afiliado Shopee, escolher achadinhos, gravar vídeos simples para Shopee Vídeo e Reels e receber comissão. Prova: prints reais de alunos da comunidade. Destino dos anúncios: o quiz.</p>
+      </section>
+      <section>
+        <h3>Ganchos da Shopee</h3>
+        <ul>
+          <li>Comissão por venda, sem estoque, sem entrega e sem troca.</li>
+          <li>Shopee Vídeo e o link de afiliado.</li>
+          <li>Datas de campanha: 12.12 e Natal agora, depois 1.1, 2.2, 3.3…</li>
+          <li>Produtos em alta que todo mundo já está comprando.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>Regras de todo criativo</h3>
+        <ul>
+          <li>Gancho nos 3 primeiros segundos, em fala e em texto na tela.</li>
+          <li>Vertical 9:16, com legenda: boa parte assiste sem som.</li>
+          <li>Resultado é exemplo, nunca garantia. Evite "sem esforço", "100% automático" e valor prometido; a Meta reprova.</li>
+          <li>O Tondimas é o <b>expert que ensina</b>, não um afiliado: a prova de comissão vem sempre dos alunos.</li>
+          <li>Print de aluno só com autorização. Um único CTA, coerente com o quiz.</li>
+        </ul>
+      </section>
+    </div>
+  </details>
+</header>
+
+<nav class="filters" aria-label="Filtros">
+  <div class="wrap">
+    <div class="chips" id="cat-chips" role="group" aria-label="Categoria"></div>
+    <div class="chips" id="st-chips" role="group" aria-label="Status"></div>
+  </div>
+</nav>
+
+<main class="wrap" id="main"></main>
+
+<footer class="wrap foot">
+  <span>O progresso fica salvo neste navegador. Vídeos de referência hospedados no GitHub.</span>
+  <button class="reset" id="reset" type="button">Zerar checklist</button>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <div class="dlg">
+    <div class="dlg-media"><video id="dlg-video" controls playsinline preload="metadata"></video></div>
+    <div class="dlg-body" id="dlg-body"></div>
+  </div>
+</dialog>
+
+<script>
+const CATS = [
+  {id:"fala", name:"Fala direta", desc:"Uma pessoa falando com a câmera. Mais barato de gravar e o mais próximo de um conselho de amigo."},
+  {id:"dialogo", name:"Diálogos", desc:"Duas vozes na cena. Perfeito para o casal Tondimas e Natália: uma pergunta, a outra responde e as objeções caem sozinhas."},
+  {id:"compara", name:"Comparar e listar", desc:"O contraste ensina rápido. O curso aparece como o lado certo, o nível perfeito ou o primeiro lugar."},
+  {id:"prova", name:"Prova e bastidor", desc:"Mostra a vida real e os resultados. Gera curiosidade e credibilidade sem parecer anúncio."},
+  {id:"cena", name:"Cena e ritmo", desc:"Pouca ou nenhuma fala: o texto na tela e a imagem contam a história. Bons para testar ganchos visuais."}
+];
+
+const FORMATS = [
+/* ---------- FALA DIRETA ---------- */
+{ id:"caixinha-de-perguntas", cat:"fala", name:"Caixinha de perguntas", dur:"1:13",
+  sum:"Começa com uma pergunta do público na tela e você responde como se fosse um story.",
+  goal:"Quebrar uma objeção real de um jeito pessoal, sem cara de anúncio.",
+  ref:"A criadora mostra a caixinha \"O que você faria se estivesse começando hoje e precisasse de R$ 3 mil por mês?\". Responde no carro com dois critérios (simples e rápido), conta que começou zerada e morando em república, apresenta a solução e fecha com o botão.",
+  steps:[["Gancho","a caixinha do Instagram na tela com a pergunta, lida em voz alta nos 2 primeiros segundos."],["Resposta direta","a primeira frase já responde, sem enrolação."],["Por quê","2 ou 3 critérios ou passos curtos."],["Prova pessoal","um momento seu ou um print de aluno."],["CTA","\"se você quer o passo a passo, toca no botão\"."]],
+  tondimas:"Use perguntas reais que chegam na DM e nos comentários. Cada objeção da lista vira uma caixinha: vergonha de aparecer, falta de tempo, medo de investir. Quem responde pode ser o Tondimas ou a Natália, gravando de onde estiver.",
+  shopee:"Dúvidas sobre como funciona o link de afiliado, quando a comissão cai e se precisa de CNPJ rendem caixinhas curtas e muito salvas.",
+  tips:["Use a caixinha nativa do Instagram (print de verdade), não uma arte.","Responda em até 60 s; a pergunta já é o gancho.","Uma pergunta por vídeo.","Grave em lugar do dia a dia (carro, cozinha) para parecer story."],
+  takes:["\"Dá pra ganhar com a Shopee sem aparecer nos vídeos?\"","\"Quanto tempo demora pra cair a primeira comissão?\"","\"Preciso investir dinheiro pra virar afiliado Shopee?\""] },
+
+{ id:"palestrinha", cat:"fala", name:"Palestrinha", dur:"1:35",
+  sum:"Mini-aula com tom de autoridade, usando uma tela, um quadro ou objeto de cena como apoio.",
+  goal:"Educar sobre o problema, derrubar crenças e posicionar o método como a solução.",
+  ref:"O criador fica em pé ao lado de uma TV que mostra frases da moda (\"Feliz no simples\", \"Foi cirúrgico\") e decide, com um taco na mão, quais \"já passaram da validade\". É uma aula com humor: a tela organiza o assunto e ele comenta cada item.",
+  steps:[["Tema-promessa","\"3 coisas que…\" ou \"o que ninguém te explica sobre…\", dito olhando para a câmera."],["Itens com apoio visual","cada ponto aparece na tela, no quadro ou num papel."],["Comentário de autoridade","sua opinião firme sobre cada item."],["Virada","o último ponto leva ao método."],["CTA","convite para a aula ou o quiz."]],
+  tondimas:"O Tondimas em pé, com uma TV ou quadro branco mostrando os tópicos. Bom para explicar como funciona ser afiliado e quebrar a crença de que precisa ser influenciador.",
+  shopee:"Explique a Shopee como vitrine gigante: milhões de produtos, e o afiliado só leva o comprador até lá. Datas de campanha rendem palestrinhas de \"como se preparar\".",
+  tips:["Tópicos curtos e grandes na tela, legíveis no celular.","Tenha uma opinião clara; aula neutra não segura atenção.","Corte as pausas; ritmo de aula de 60 a 90 s.","Um objeto de cena (taco, caneta, ponteiro) dá personalidade."],
+  takes:["\"3 crenças que impedem você de vender como afiliado Shopee\" (com TV ou quadro)","\"Como funciona a comissão de afiliado Shopee em 1 minuto\"","\"Coisas que você precisa cancelar se quer ganhar com a Shopee em 2027\" (no estilo da referência)"] },
+
+{ id:"analogia", cat:"fala", name:"Analogia", dur:"0:32",
+  sum:"Explica o benefício comparando com uma situação que todo mundo conhece.",
+  goal:"Fazer uma ideia nova parecer óbvia e fácil de lembrar.",
+  ref:"Na frente da geladeira, o criador compara: com fome e geladeira vazia, você abre a porta para qualquer um que traga pizza; com a geladeira cheia, você recusa. E conclui que no amor é igual. A geladeira é o objeto de cena que segura a analogia do começo ao fim.",
+  steps:[["Situação comum","\"Se você estivesse…\", algo que todos já viveram."],["Desenvolvimento","as duas versões da situação, com o objeto em cena."],["Ponte","\"com a Shopee é a mesma coisa\"."],["Lição","o que isso muda para quem assiste."],["CTA","curto, ligado à lição."]],
+  tondimas:"Ótimo para quem nunca ouviu falar em afiliado: a analogia explica o modelo de negócio em 30 s sem jargão.",
+  shopee:"O afiliado é como o vendedor que leva o cliente até a loja e ganha por isso, só que a loja é a Shopee e quem entrega, cobra e troca é ela.",
+  tips:["Grave onde o objeto da analogia está (vitrine, mercado, imobiliária).","Uma comparação só; duas confundem.","Diga a ponte com clareza: \"é exatamente isso que o afiliado faz\".","Até 40 s."],
+  takes:["Corretor de imóveis: \"você não constrói a casa, só apresenta e ganha comissão\"","Vendedor de shopping: \"a Shopee é o shopping, você só leva o cliente até a loja\"","Garçom que indica o prato: \"você indica o que já ia comprar e ganha por isso\""] },
+
+{ id:"copy-no-papel", cat:"fala", name:"Copy no papel", dur:"0:46",
+  sum:"Você escreve ou mostra o conteúdo num papel e explica cada parte enquanto narra.",
+  goal:"Dar ar de bastidor e mostrar, de forma concreta, o que a pessoa vai aprender.",
+  ref:"Começa com o print de um aluno (100k em 30 dias), depois a câmera mostra uma folha com o cronograma do desafio (Dia 1, Dia 2, Dia 3) e a mão aponta cada item enquanto ele explica. Fecha com o rosto dele e o CTA \"Saiba mais\".",
+  steps:[["Prova","um resultado em print ou em fala."],["Folha na mesa","câmera de cima, papel com os tópicos."],["Item por item","a caneta ou o dedo aponta enquanto você explica."],["Fechamento","o que a pessoa leva disso."],["CTA","\"clica em saiba mais\"."]],
+  tondimas:"Escreva no papel o passo a passo da primeira comissão ou os módulos do Enriquecendo com Shopee. Tira a pressão de aparecer: quase todo o vídeo é a mão e o papel.",
+  shopee:"Mostre no papel o roteiro de um vídeo de achadinho que deu comissão para um aluno (gancho, produto, preço, link) e explique por que cada linha funciona.",
+  tips:["Letra grande, caneta preta grossa, folha branca.","Câmera fixa de cima, com boa luz.","Já deixe o texto escrito e grave apenas apontando; é mais rápido.","Mostre seu rosto no começo ou no fim para gerar confiança."],
+  takes:["\"Os 3 passos da primeira comissão na Shopee\", escrevendo na hora","O roteiro do vídeo de achadinho de um aluno que vendeu, linha por linha","O conteúdo do Enriquecendo com Shopee, módulo a módulo, numa folha"] },
+
+/* ---------- DIÁLOGOS ---------- */
+{ id:"dialogo", cat:"dialogo", name:"Diálogo", dur:"1:19",
+  sum:"Duas pessoas conversando naturalmente; as dúvidas do público aparecem na fala de uma delas.",
+  goal:"Quebrar objeções com naturalidade e mostrar a transformação sem parecer venda.",
+  ref:"Um casal sentado no jardim conversa: \"se você fosse começar no digital hoje, venderia curso?\". Eles discutem, citam dados, lembram como começaram e decidem ali mesmo fazer um treinamento gratuito. O CTA entra como parte da conversa: \"o botão fica aqui embaixo\".",
+  steps:[["Pergunta-gancho","uma pessoa faz a pergunta que o público faria."],["Troca","a outra responde; a primeira levanta objeções."],["Argumento","dado, exemplo ou história de vocês."],["Decisão em cena","eles concluem o que fazer."],["CTA conversado","um aponta o botão para o outro."]],
+  tondimas:"É o formato mais natural para o casal. A Natália faz o papel de quem duvida (\"mas e quem tem vergonha?\") e o Tondimas responde, ou o contrário.",
+  shopee:"Comentar o print que uma aluna mandou no dia e o que ela fez de diferente funciona como prova sem forçar.",
+  tips:["Combinem só os pontos, não o texto inteiro.","Dois microfones de lapela ou celular perto.","Enquadramento aberto, os dois de lado para a câmera.","Deixe uma risada ou interrupção; dá veracidade."],
+  takes:["\"Amor, se alguém começasse do zero hoje, por onde começaria na Shopee?\"","Natália levanta as objeções (vergonha, edição, tempo) e Tondimas responde","\"Vamos liberar o passo a passo pra galera?\": decisão em cena e CTA"] },
+
+{ id:"dialogo-de-gemeos", cat:"dialogo", name:"Diálogo de gêmeos", dur:"0:25",
+  sum:"Você interpreta duas versões de si mesmo, com roupa ou posição diferente, perguntando e respondendo.",
+  goal:"Responder várias dúvidas em sequência rápida e mostrar o antes e o depois.",
+  ref:"O mesmo criador, em dois lugares da sala, faz perguntas e responde em ritmo rápido: para que serve Reels, carrossel e Stories, quantos postar por semana. Termina com \"segue o Misha\". São 25 s de perguntas curtas e respostas curtas.",
+  steps:[["Versão A pergunta","a dúvida mais comum."],["Versão B responde","resposta de uma frase."],["Sequência","3 a 5 perguntas no mesmo ritmo."],["Pergunta final","\"e se eu quiser aprender isso?\"."],["CTA","a versão B indica o caminho."]],
+  tondimas:"O Tondimas faz os dois papéis: o aluno iniciante que pergunta e o expert que responde as dúvidas práticas de quem está começando como afiliado.",
+  shopee:"Perguntas técnicas rápidas: quantos vídeos por dia, onde fica o link, qual produto escolher, que horas postar.",
+  tips:["Mude algo visível: boné, óculos, roupa, lado da câmera.","Câmera no tripé, sem mexer, para a montagem casar.","Respostas de até uma frase.","Até 30 s."],
+  takes:["Iniciante pergunta, Tondimas responde: quantos vídeos, qual produto, onde vai o link","O aluno no dia 1 (cheio de dúvida) e o aluno no dia 30 (com a primeira comissão)","O aluno desconfiado e o aluno que aplicou o método"] },
+
+{ id:"podcast", cat:"dialogo", name:"Podcast", dur:"0:50",
+  sum:"Recorte com cara de episódio: microfone, mesa e alguém respondendo uma pergunta de fora.",
+  goal:"Passar autoridade e profundidade, como se fosse um trecho de conversa maior.",
+  ref:"A criadora, com microfone de podcast e tablet na mão, explica como definir o arquétipo da marca. Uma voz de fora pergunta \"como eu defino o meu?\" e ela mostra o teste no tablet e oferece o acesso.",
+  steps:[["Abertura no meio","começa já explicando, como se fosse um corte."],["Pergunta de fora","alguém fora do quadro faz a dúvida do público."],["Demonstração","mostra no celular, tablet ou print."],["Oferta","como ter acesso."],["CTA","link ou botão."]],
+  tondimas:"Microfone na mesa, Tondimas e Natália como apresentadores, ou entrevistando uma aluna com resultado.",
+  shopee:"Mostre no celular o print do painel de afiliado de um aluno ou um vídeo de achadinho de aluno que vendeu.",
+  tips:["Microfone visível na cena, mesmo usando lapela.","Cenário com luz quente e algo ao fundo.","Comece no meio de uma frase forte.","Legenda grande; é um formato de muita fala."],
+  takes:["\"Qual foi o achadinho que mais deu comissão pros nossos alunos?\"","\"O erro que mais vemos na comunidade de quem começa\"","Entrevista com uma aluna que já recebe comissão (com autorização)"] },
+
+{ id:"conversa-no-carro", cat:"dialogo", name:"Conversa no carro", dur:"0:40",
+  sum:"Gravado dentro do carro: um desabafo ou uma conversa informal sobre um problema.",
+  goal:"Criar intimidade; parece um momento sincero e espontâneo.",
+  ref:"Dois homens no carro. Um mostra no celular a mensagem do cliente (\"vou dar uma pensada\"), o outro pergunta se ele tem um script de vendas, aponta que ele perde venda todo dia e oferece os scripts prontos com o botão.",
+  steps:[["Situação real","algo que acabou de acontecer, mostrado no celular."],["Diagnóstico","quem está de fora aponta o problema."],["Solução","o que resolveria."],["CTA","\"clica no botão aqui embaixo\"."]],
+  tondimas:"O casal no carro comentando o print de uma aluna ou a dúvida que mais chegou no dia. Ou o Tondimas sozinho, em desabafo de expert, sobre os erros que vê em quem está começando.",
+  shopee:"Na fila do correio: \"quem é afiliado Shopee nem precisa passar por isso\". O contraste com quem revende (estoque, envio, troca) é forte.",
+  tips:["Carro parado e seguro; celular no suporte do painel.","Luz natural pelo para-brisa, sem contraluz.","Tom de conversa, sem script lido.","Até 45 s."],
+  takes:["Casal no carro: \"viu o print que a aluna mandou hoje?\"","Desabafo: \"o que eu mais escuto de quem chega na comunidade: meu salário não fecha o mês\"","Na fila do correio: \"meus alunos não precisam de estoque, envio nem troca\""] },
+
+/* ---------- COMPARAR E LISTAR ---------- */
+{ id:"certo-vs-errado", cat:"compara", name:"Certo vs Errado", dur:"0:56",
+  sum:"Mostra o jeito errado (que dá ruim) e o jeito certo (o seu método), lado a lado.",
+  goal:"Ensinar pelo contraste e deixar o valor do método evidente.",
+  ref:"Na academia, o treinador mostra a elevação pélvica errada (\"isso tá errado e isso também\") e depois o passo a passo certo: posição, calcanhar, queixo, e o segredo do movimento. Fecha com \"isso é elevação pélvica da forma correta\".",
+  steps:[["Errado","mostra o erro comum, com o selo ❌ na tela."],["Por que dá errado","uma frase."],["Certo","o jeito do método, com o selo ✅."],["Detalhe-chave","o \"segredo\" que faz funcionar."],["CTA","onde aprender o resto."]],
+  tondimas:"Mostre um vídeo de achadinho feito do jeito errado e o mesmo produto do jeito que o método ensina.",
+  shopee:"Erros clássicos de afiliado: só filmar o produto parado, link perdido na bio, escolher produto que ninguém busca.",
+  tips:["Errado e certo com a mesma câmera e o mesmo produto.","Selos ❌ ✅ grandes na tela.","O errado deve ser reconhecível: o público precisa se ver nele.","Termine no certo, nunca no errado."],
+  takes:["Vídeo de achadinho errado (só mostra o produto) e certo (gancho, uso, preço, link)","Divulgar o link errado e certo","Escolher produto errado (o que você gosta) e certo (o que está em alta)"] },
+
+{ id:"bom-e-ruim", cat:"compara", name:"Bom e Ruim", dur:"0:13",
+  sum:"Uma escala rápida de três níveis (ruim, bom, perfeito) para formas de fazer a mesma coisa.",
+  goal:"Mostrar em segundos que existe um jeito melhor, que é o seu.",
+  ref:"Num shopping, a criadora aponta para ícones na tela (grupo de ofertas, sistema de venda direta, editar vídeo) e classifica como ruim, bom e perfeito. Diz que com o sistema faz em um dia o que levaria 30 vídeos na Shopee Vídeo. São só 13 s.",
+  steps:[["Ruim","primeira opção, ícone ou objeto na tela."],["Bom","segunda opção, um pouco melhor."],["Perfeito","a sua solução."],["Justificativa","uma frase sobre o perfeito."],["CTA","\"toca no botão\"."]],
+  tondimas:"Formato curtíssimo, ideal para testar muitos ganchos com pouca gravação. Regra: a Shopee aparece só no \"perfeito\", com o método do Tondimas. \"Ruim\" e \"bom\" são sempre outras opções, fora da Shopee.",
+  shopee:"Coloque a Shopee como o nível perfeito de algo que o público já tenta: renda extra, trabalhar de casa, usar melhor o tempo no celular. Nunca ponha um jeito de vender na Shopee como \"ruim\" ou \"bom\".",
+  tips:["Até 20 s.","Ícones ou objetos grandes e coloridos.","Gesto de mão ou apontar a cada nível.","Gravado em pé, em lugar movimentado."],
+  takes:["Renda extra: fazer hora extra (ruim), vender doce ou marmita (bom), Shopee com o método do Tondimas (perfeito)","Trabalhar de casa: revender produto de catálogo com estoque (ruim), fazer unha ou costura em casa (bom), Shopee com o método do Tondimas (perfeito)","Tempo no celular à noite: rolar o feed (ruim), assistir conteúdo pra aprender algo (bom), gravar um achadinho que pode virar comissão na Shopee (perfeito)"] },
+
+{ id:"ranking", cat:"compara", name:"Top 5 (Ranking)", dur:"1:08",
+  sum:"Lista numerada de produtos, dicas ou erros, do 5º ao 1º, com placar na tela.",
+  goal:"Segurar a atenção até o final; o 1º lugar é o seu produto ou leva ao CTA.",
+  ref:"Com um placar de 1º a 5º na lateral e cada produto na mão, o criador ranqueia marcas de whey do pior ao melhor, com comentários sinceros. A curiosidade pelo 1º lugar segura o vídeo até o fim.",
+  steps:[["Promessa","\"Top 5 … pra você parar de…\"."],["5º ao 2º","cada item com o produto na mão e uma frase sincera."],["Suspense","\"antes do primeiro…\"."],["1º lugar","o melhor, com o porquê."],["CTA","ligado ao 1º."]],
+  tondimas:"Ranquear os achadinhos que mais deram comissão para os alunos é útil e prova o método ao mesmo tempo.",
+  shopee:"\"Top 5 achadinhos para o 12.12\" ou \"Top 5 produtos que mais deram comissão para os alunos este mês\". Cada item é um produto real da Shopee.",
+  tips:["Placar fixo na lateral, preenchido conforme avança.","Produto físico na mão sempre que possível.","Opinião sincera; uma crítica dá credibilidade.","Contagem regressiva: do 5º para o 1º."],
+  takes:["Top 5 achadinhos que mais deram comissão para os alunos este mês","Top 5 erros de quem começa como afiliado Shopee","Top 5 produtos para indicar no 12.12 e no Natal"] },
+
+/* ---------- PROVA E BASTIDOR ---------- */
+{ id:"experimento-social", cat:"prova", name:"Experimento social", dur:"0:55",
+  sum:"Teste ou entrevista em público para provar um ponto na frente de todo mundo.",
+  goal:"Gerar curiosidade e uma prova difícil de contestar.",
+  ref:"Uma entrevista de rua: \"com o que você trabalha? quanto ganha?\". A entrevistada vai subindo o valor (mais de 10, 50, 100 mil) e explica o método, até o entrevistador dizer que, se você não clicar, ele clica.",
+  steps:[["Abordagem","microfone na mão, pergunta direta."],["Revelação","a resposta surpreende."],["Como","a pessoa explica o método em poucas frases."],["Reação","espanto ou curiosidade de quem pergunta."],["CTA","dito pelo entrevistador."]],
+  tondimas:"A Natália com microfone na rua. Ou um teste real: alguém de fora segue o passo a passo durante uma semana.",
+  shopee:"Pergunte se a pessoa compra na Shopee e se sabe que dá pra ganhar indicando. A reação de surpresa é o gancho.",
+  tips:["Microfone de mão visível, mesmo que seja só cenário.","Autorização de imagem de quem aparece.","Valores reais e comprováveis; nada de ganho exagerado.","Legenda grande, porque a rua tem barulho."],
+  takes:["\"Você sabia que dá pra ganhar comissão indicando o que compra na Shopee?\", na rua","Aluna entrevistada: \"com o que você trabalha?\" e conta como recebe comissão","Teste: alguém sem experiência segue o passo a passo por 7 dias, com resultado real"] },
+
+{ id:"rotina", cat:"prova", name:"Rotina", dur:"1:14",
+  sum:"Mostra um dia ou parte da rotina; o produto entra naturalmente como algo que facilita a vida.",
+  goal:"Passar autenticidade e mostrar o uso no dia a dia.",
+  ref:"Um empresário mostra o dia em que fica com o filho para a esposa ir ao salão. Cenas do dia (passeio, comida, casa) com narração sobre família e prioridades. O trabalho aparece de leve, como parte da vida.",
+  steps:[["Abertura","\"minha rotina sendo…\" com o contexto em uma frase."],["Cenas curtas","3 a 6 momentos do dia."],["O produto","entra num momento natural (conferir comissão, gravar um achadinho)."],["Reflexão","por que essa vida é possível."],["CTA","leve."]],
+  tondimas:"Rotina do Tondimas como expert: gravar aula, responder a comunidade, analisar vídeo de aluno e comemorar print que chega. Ou a rotina de um aluno que encaixa a Shopee no dia.",
+  shopee:"Um dia de campanha (12.12) na comunidade mostra a energia: alunos postando, dúvidas chegando, prints de comissão subindo.",
+  tips:["Muitos cortes curtos; nada de cena parada.","Narração em off gravada depois.","Mostre no celular os prints de alunos chegando.","Seja realista: rotina bonita demais parece falsa."],
+  takes:["\"Um dia na rotina de quem ensina milhares de pessoas a vender na Shopee\"","Rotina de uma aluna: 1 hora por dia como afiliada Shopee (com autorização)","\"Como foi o 12.12 dentro da comunidade\""] },
+
+{ id:"choquei", cat:"prova", name:"Notícia", dur:"2:10",
+  sum:"Simula um portal de notícia ou fofoca e apresenta o produto como a novidade por trás da manchete.",
+  goal:"Passar autoridade e curiosidade, pegando carona num assunto do momento.",
+  ref:"Layout de portal de fofoca com manchete no topo e selo \"Fofocando\". A criadora reage à notícia de famosos e vira o assunto: \"enquanto todo mundo fala disso, tem uma revolução silenciosa acontecendo\". Mostra prints de resultado e fecha com vagas limitadas.",
+  steps:[["Manchete","título de notícia no topo, estilo portal."],["Assunto quente","o que todo mundo está comentando."],["Virada","\"mas o que ninguém te conta…\"."],["Prova","prints ou números."],["CTA","com urgência."]],
+  tondimas:"Manchete sobre a Shopee (recorde de vendas, novidade do Shopee Vídeo) ou sobre um resultado de aluno, apresentada como plantão.",
+  shopee:"Notícias reais da Shopee (campanhas, números de vendas, novas regras de afiliado) viram ganchos com autoridade.",
+  tips:["Prefira notícia real da Shopee a fofoca de famoso: menos risco de reprovação.","Não use rosto ou nome de famoso como se apoiasse o produto.","Manchete legível em 1 segundo.","Cite a fonte da notícia."],
+  takes:["\"Shopee bate recorde no 12.12 e tem gente comum ganhando comissão com isso\"","Plantão: aluna faz a primeira comissão em poucos dias (com print autorizado)","O assunto viral da semana como ponte: \"enquanto isso, gente comum está…\""] },
+
+/* ---------- CENA E RITMO ---------- */
+{ id:"pov", cat:"cena", name:"POV", dur:"0:18",
+  sum:"Uma cena vista \"do seu ponto de vista\", quase sem fala, com texto na tela e música.",
+  goal:"Fazer a pessoa se ver na situação: mostrar a dor ou o desejo antes da solução.",
+  ref:"Texto fixo \"pov: você mora sozinho e percebe que tem livre-arbítrio\" sobre cenas de alguém fazendo o que quer em casa. Não tem fala, só música e a situação, em 18 s.",
+  steps:[["Texto POV","\"pov: você…\" na tela desde o primeiro quadro."],["Cena","ação que ilustra o texto, sem fala."],["Virada","segunda cena ou segundo texto com a solução."],["CTA","texto na tela ou legenda."]],
+  tondimas:"POVs de quem descobre que pode ganhar com o que já faz: comprar e indicar na Shopee.",
+  shopee:"A notificação de comissão chegando é o grande momento visual. Use a tela real do app.",
+  tips:["Texto POV curto, no topo e legível.","Música em alta no Reels.","Até 20 s.","A cena precisa ser entendida sem som."],
+  takes:["\"pov: você descobriu que dá pra ganhar comissão indicando o que já ia comprar\"","\"pov: caiu comissão da Shopee enquanto você tava no trabalho\"","\"pov: sua família perguntando o que você tanto faz no celular\""] },
+
+{ id:"edit", cat:"cena", name:"Edit", dur:"0:12",
+  sum:"Montagem rápida de cenas com cortes secos no ritmo da música.",
+  goal:"Energia e estética: vender o estilo de vida e criar desejo em poucos segundos.",
+  ref:"Texto fixo \"Procuro pessoas que querem viajar pelo mundo vendendo online, sem precisar aparecer\" sobre cortes rápidos (carro, viagem, jantar) que terminam no celular mostrando a página da oferta. São 12 s.",
+  steps:[["Texto-chamada","\"Procuro pessoas que…\" fixo na tela."],["Cortes no ritmo","6 a 10 cenas curtas na batida."],["Produto","a última cena mostra o celular com a oferta."],["CTA","no texto ou na legenda."]],
+  tondimas:"Edit com os bastidores do expert e da comunidade: gravação de aula, achadinhos sendo filmados, prints de alunos chegando, o casal trabalhando.",
+  shopee:"Unboxing de achadinhos em sequência na batida é conteúdo nativo da Shopee Vídeo. Funciona como anúncio e como prova.",
+  tips:["Até 15 s.","Corte exatamente na batida.","Material de arquivo serve; não precisa gravar tudo novo.","Evite ostentação que não é real; o público percebe."],
+  takes:["\"Procuro pessoas que querem ganhar comissão da Shopee sem estoque\" com cortes do dia a dia","Unboxing de achadinhos em sequência, no ritmo da música","Edit com prints de comissão da comunidade (com autorização)"] }
+];
+
+/* ---------- estado ---------- */
+const KEY = "tondimas-criativos-v1";
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const takesOf = id => (state[id] = Array.isArray(state[id]) ? state[id] : [null, null, null]);
+const doneCount = id => takesOf(id).filter(Boolean).length;
+const fmtDate = iso => { try { return new Date(iso).toLocaleDateString("pt-BR", {day:"2-digit", month:"2-digit"}); } catch (e) { return ""; } };
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const PLAY = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="rgba(255,255,255,.92)"/><path d="M19 15.5v17l14-8.5z" fill="#EE4D2D"/></svg>';
+
+function takeHTML(f, i, scope) {
+  const uid = `${scope}-${f.id}-${i}`;
+  return `<label class="take" for="${uid}" data-f="${f.id}" data-i="${i}">
+    <input type="checkbox" id="${uid}" data-f="${f.id}" data-i="${i}">
+    <span class="box">${CHECK}</span>
+    <span class="txt"><span class="lbl">Criativo ${i + 1}<span class="when"></span></span><span class="idea">${esc(f.takes[i])}</span></span>
+  </label>`;
+}
+
+/* ---------- render ---------- */
+const main = document.getElementById("main");
+main.innerHTML = CATS.map(c => {
+  const list = FORMATS.filter(f => f.cat === c.id);
+  return `<section class="cat" data-cat="${c.id}" aria-labelledby="h-${c.id}">
+    <div class="cat-head">
+      <div><h2 id="h-${c.id}">${c.name}</h2><p>${c.desc}</p></div>
+      <span class="count" data-catcount="${c.id}"></span>
+    </div>
+    <div class="grid">${list.map(f => `
+      <article class="card" id="f-${f.id}" data-id="${f.id}">
+        <div class="player">
+          <video src="videos/${f.id}.mp4" poster="capas/${f.id}.jpg" preload="none" playsinline aria-label="Exemplo de ${esc(f.name)}"></video>
+          <button class="play" type="button" aria-label="Assistir exemplo de ${esc(f.name)}">${PLAY}</button>
+          <span class="dur">${f.dur}</span>
+        </div>
+        <div class="info">
+          <div class="row"><h3>${f.name}</h3><span class="pill" data-pill></span></div>
+          <p class="sum">${esc(f.sum)}</p>
+          <p class="goal"><b>Objetivo:</b> ${esc(f.goal)}</p>
+          <div class="mini"><div class="bar"><i></i></div><span data-mini></span></div>
+          <button class="guide-btn" type="button" data-guide="${f.id}">Abrir guia do formato</button>
+        </div>
+        <div class="takes">${f.takes.map((_, i) => takeHTML(f, i, "c")).join("")}</div>
+      </article>`).join("")}
+    </div>
+  </section>`;
+}).join("") + `<p class="empty" id="empty" hidden>Nenhum formato com esse filtro.</p>`;
+
+document.getElementById("map").innerHTML = FORMATS.map(f =>
+  `<button class="tile" type="button" data-go="${f.id}" title="${esc(f.name)}"><span>${f.name}</span><span class="dots"><i></i><i></i><i></i></span></button>`).join("");
+
+/* filtros */
+let fCat = "all", fSt = "all";
+const catChips = document.getElementById("cat-chips"), stChips = document.getElementById("st-chips");
+catChips.innerHTML = [`<button class="chip" type="button" data-cat="all" aria-pressed="true">Todos<span class="n">16</span></button>`]
+  .concat(CATS.map(c => `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="false">${c.name}<span class="n">${FORMATS.filter(f => f.cat === c.id).length}</span></button>`)).join("");
+stChips.innerHTML = [["all","Todos"],["pend","Pendentes"],["done","Concluídos"]]
+  .map(([k, l]) => `<button class="chip" type="button" data-st="${k}" aria-pressed="${k === "all"}">${l}<span class="n" data-stn="${k}"></span></button>`).join("");
+
+function applyFilters() {
+  let shown = 0;
+  document.querySelectorAll(".cat").forEach(sec => {
+    let any = false;
+    sec.querySelectorAll(".card").forEach(card => {
+      const id = card.dataset.id, n = doneCount(id);
+      const okCat = fCat === "all" || sec.dataset.cat === fCat;
+      const okSt = fSt === "all" || (fSt === "done" ? n === 3 : n < 3);
+      card.hidden = !(okCat && okSt);
+      if (!card.hidden) { any = true; shown++; }
+    });
+    sec.hidden = !any;
+  });
+  document.getElementById("empty").hidden = shown > 0;
+}
+catChips.addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (!b) return; fCat = b.dataset.cat; catChips.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b)); applyFilters(); });
+stChips.addEventListener("click", e => { const b = e.target.closest("[data-st]"); if (!b) return; fSt = b.dataset.st; stChips.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b)); applyFilters(); });
+
+/* atualiza tudo que mostra progresso, sem recriar os vídeos */
+function sync() {
+  let total = 0, formatsDone = 0;
+  FORMATS.forEach(f => {
+    const t = takesOf(f.id), n = t.filter(Boolean).length;
+    total += n; if (n === 3) formatsDone++;
+    const card = document.getElementById("f-" + f.id);
+    card.classList.toggle("is-done", n === 3);
+    const pill = card.querySelector("[data-pill]");
+    pill.className = "pill" + (n === 3 ? " done" : n > 0 ? " doing" : "");
+    pill.textContent = n === 3 ? "Concluído" : n > 0 ? "Em produção" : "Pendente";
+    card.querySelector(".mini .bar i").style.width = (n / 3 * 100) + "%";
+    card.querySelector(".mini .bar").classList.toggle("full", n === 3);
+    card.querySelector("[data-mini]").textContent = `${n}/3`;
+    const tile = document.querySelector(`.tile[data-go="${f.id}"]`);
+    tile.classList.toggle("is-done", n === 3);
+    tile.querySelectorAll(".dots i").forEach((d, i) => d.classList.toggle("on", !!t[i]));
+    tile.setAttribute("aria-label", `${f.name}: ${n} de 3 gravados`);
+  });
+  document.querySelectorAll("input[data-f]").forEach(inp => {
+    const v = takesOf(inp.dataset.f)[+inp.dataset.i];
+    inp.checked = !!v;
+    const lab = inp.closest(".take");
+    lab.classList.toggle("on", !!v);
+    lab.querySelector(".when").textContent = v ? "gravado " + fmtDate(v) : "";
+  });
+  CATS.forEach(c => {
+    const list = FORMATS.filter(f => f.cat === c.id);
+    const d = list.reduce((a, f) => a + doneCount(f.id), 0);
+    document.querySelector(`[data-catcount="${c.id}"]`).textContent = `${d}/${list.length * 3} gravados`;
+  });
+  document.getElementById("sc-big").innerHTML = `${total}<small> / 48 criativos</small>`;
+  const pct = Math.round(total / 48 * 100);
+  document.getElementById("sc-pct").textContent = pct + "%";
+  document.getElementById("sc-done").textContent = formatsDone;
+  document.getElementById("sc-left").textContent = 48 - total;
+  const bar = document.getElementById("sc-bar"); bar.querySelector("i").style.width = pct + "%"; bar.classList.toggle("full", total === 48);
+  document.querySelector('[data-stn="all"]').textContent = 16;
+  document.querySelector('[data-stn="pend"]').textContent = 16 - formatsDone;
+  document.querySelector('[data-stn="done"]').textContent = formatsDone;
+}
+
+document.addEventListener("change", e => {
+  const inp = e.target.closest("input[data-f]"); if (!inp) return;
+  takesOf(inp.dataset.f)[+inp.dataset.i] = inp.checked ? new Date().toISOString() : null;
+  save(); sync();
+  if (fSt !== "all") applyFilters();
+});
+
+/* players: só um toca por vez */
+function pauseAll(except) { document.querySelectorAll("video").forEach(v => { if (v !== except && !v.paused) v.pause(); }); }
+document.addEventListener("play", e => { if (e.target.tagName === "VIDEO") { pauseAll(e.target); if (e.target.closest(".player")) { e.target.controls = true; e.target.closest(".player").classList.add("playing"); } } }, true);
+main.addEventListener("click", e => {
+  const p = e.target.closest(".play"); if (!p) return;
+  if (matchMedia("(max-width:760px)").matches) { openGuide(p.closest(".card").dataset.id); dv.play().catch(() => {}); return; }
+  const v = p.parentElement.querySelector("video"); v.play().catch(() => {});
+});
+
+/* mapa -> card */
+document.getElementById("map").addEventListener("click", e => {
+  const t = e.target.closest("[data-go]"); if (!t) return;
+  if (fCat !== "all" || fSt !== "all") { fCat = "all"; fSt = "all"; catChips.querySelector('[data-cat="all"]').click(); stChips.querySelector('[data-st="all"]').click(); }
+  const card = document.getElementById("f-" + t.dataset.go);
+  card.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+  card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
+});
+
+/* guia */
+const dlg = document.getElementById("dlg"), dv = document.getElementById("dlg-video"), db = document.getElementById("dlg-body");
+function openGuide(id) {
+  const f = FORMATS.find(x => x.id === id); if (!f) return;
+  pauseAll();
+  dv.src = `videos/${f.id}.mp4`; dv.poster = `capas/${f.id}.jpg`;
+  const cat = CATS.find(c => c.id === f.cat);
+  db.innerHTML = `
+    <div class="dlg-head"><div><span class="eyebrow">${cat.name} · exemplo de ${f.dur}</span><h2 id="dlg-title" style="margin-top:8px">${f.name}</h2></div>
+      <button class="close" type="button" data-close aria-label="Fechar guia">✕</button></div>
+    <p style="margin:0;font-size:16px">${esc(f.sum)}</p>
+    <div class="g-sec"><h3>O que o exemplo faz</h3><p>${esc(f.ref)}</p></div>
+    <div class="g-sec"><h3>Estrutura</h3><ol class="steps">${f.steps.map(([a, b]) => `<li><span><b>${esc(a)}:</b> ${esc(b)}</span></li>`).join("")}</ol></div>
+    <div class="g-sec"><h3>Objetivo</h3><p>${esc(f.goal)}</p></div>
+    <div class="callout"><h3 class="eyebrow">Aplicando no Tondimas</h3><p style="margin:0">${esc(f.tondimas)}</p></div>
+    <div class="callout shopee"><h3 class="eyebrow">Oportunidade Shopee</h3><p style="margin:0">${esc(f.shopee)}</p></div>
+    <div class="g-sec"><h3>Boas práticas</h3><ul class="ticks">${f.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
+    <div class="g-sec"><h3>Os 3 criativos deste formato</h3><div class="takes">${f.takes.map((_, i) => takeHTML(f, i, "d")).join("")}</div></div>`;
+  sync();
+  dlg.showModal();
+  db.scrollTop = 0;
+}
+main.addEventListener("click", e => { const b = e.target.closest("[data-guide]"); if (b) openGuide(b.dataset.guide); });
+dlg.addEventListener("click", e => { if (e.target.closest("[data-close]") || e.target === dlg) dlg.close(); });
+dlg.addEventListener("close", () => { dv.pause(); dv.removeAttribute("src"); dv.load(); db.innerHTML = ""; });
+
+/* zerar com confirmação na própria página */
+const reset = document.getElementById("reset"); let armed = null;
+reset.addEventListener("click", () => {
+  if (!armed) { reset.classList.add("warn"); reset.textContent = "Clique de novo para apagar todo o progresso"; armed = setTimeout(() => { armed = null; reset.classList.remove("warn"); reset.textContent = "Zerar checklist"; }, 4000); return; }
+  clearTimeout(armed); armed = null; state = {}; save(); sync(); applyFilters();
+  reset.classList.remove("warn"); reset.textContent = "Checklist zerada";
+  setTimeout(() => reset.textContent = "Zerar checklist", 2500);
+});
+
+sync(); applyFilters();
+</script>
+</body>
+</html>
