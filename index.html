@@ -69,19 +69,6 @@ button{font:inherit;color:inherit}
 .legend{grid-column:1/-1;display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
 .legend .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 
-/* Contexto Tondimas */
-.context{margin-top:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
-.context>summary{cursor:pointer;list-style:none;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:600}
-.context>summary::-webkit-details-marker{display:none}
-.context>summary .hint{font-size:13px;color:var(--muted);font-weight:400}
-.context>summary::after{content:"+";font:700 20px/1 var(--f-mono);color:var(--accent)}
-.context[open]>summary::after{content:"–"}
-.ctx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;padding:0 18px 18px}
-.ctx-grid section{background:var(--sunk);border-radius:10px;padding:14px;min-width:0}
-.ctx-grid h3{font-size:15px;margin-bottom:8px}
-.ctx-grid ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
-.ctx-grid p{margin:0;font-size:14px}
-
 /* Filtros */
 .filters{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:12px;margin-top:8px;border-bottom:1px solid var(--line)}
 .filters .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
@@ -219,59 +206,6 @@ dialog::backdrop{background:rgba(15,10,8,.62)}
     </div>
   </section>
 
-  <details class="context" id="ctx">
-    <summary><span>Para quem a gente grava <span class="hint">· público, dores, oferta e regras</span></span></summary>
-    <div class="ctx-grid">
-      <section>
-        <h3>O público</h3>
-        <ul>
-          <li>Gente comum que quer renda extra pelo celular, sem estoque e sem investir em produto.</li>
-          <li>Iniciantes no digital, muitas vezes CLT cansado do salário que não fecha o mês, mães em casa e quem já tentou outra coisa e não vendeu.</li>
-          <li>Já compra na Shopee e assiste a vídeos de achadinhos, mas não sabe que pode ganhar com isso.</li>
-        </ul>
-      </section>
-      <section>
-        <h3>Dores e objeções</h3>
-        <ul>
-          <li>"Tenho vergonha de aparecer."</li>
-          <li>"Não sei editar vídeo."</li>
-          <li>"Já comprei curso e não deu certo."</li>
-          <li>"Não tenho tempo." · "Sou iniciante." · "É caro."</li>
-        </ul>
-      </section>
-      <section>
-        <h3>Desejos</h3>
-        <ul>
-          <li>A primeira comissão caindo na conta.</li>
-          <li>Uma renda extra fixa todo mês, trabalhando de casa.</li>
-          <li>Um passo a passo pronto para copiar, com alguém mostrando que funciona.</li>
-        </ul>
-      </section>
-      <section>
-        <h3>A oferta</h3>
-        <p><b>Enriquecendo com Shopee</b>: o método do casal Tondimas e Natália para virar afiliado Shopee, escolher achadinhos, gravar vídeos simples para Shopee Vídeo e Reels e receber comissão. Prova: prints reais de alunos da comunidade. Destino dos anúncios: o quiz.</p>
-      </section>
-      <section>
-        <h3>Ganchos da Shopee</h3>
-        <ul>
-          <li>Comissão por venda, sem estoque, sem entrega e sem troca.</li>
-          <li>Shopee Vídeo e o link de afiliado.</li>
-          <li>Datas de campanha: 12.12 e Natal agora, depois 1.1, 2.2, 3.3…</li>
-          <li>Produtos em alta que todo mundo já está comprando.</li>
-        </ul>
-      </section>
-      <section>
-        <h3>Regras de todo criativo</h3>
-        <ul>
-          <li>Gancho nos 3 primeiros segundos, em fala e em texto na tela.</li>
-          <li>Vertical 9:16, com legenda: boa parte assiste sem som.</li>
-          <li>Resultado é exemplo, nunca garantia. Evite "sem esforço", "100% automático" e valor prometido; a Meta reprova.</li>
-          <li>O Tondimas é o <b>expert que ensina</b>, não um afiliado: a prova de comissão vem sempre dos alunos.</li>
-          <li>Print de aluno só com autorização. Um único CTA, coerente com o quiz.</li>
-        </ul>
-      </section>
-    </div>
-  </details>
 </header>
 
 <nav class="filters" aria-label="Filtros">
